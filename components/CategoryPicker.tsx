@@ -2,47 +2,43 @@
 
 import { CATEGORIES, type Category } from "@/lib/types";
 import { CATEGORY_META } from "@/lib/categories";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { cn } from "@/lib/utils";
 
 type Props = {
   value: Category;
   onChange: (c: Category) => void;
 };
 
-/**
- * Inline segmented picker rather than a dropdown: all six categories are
- * always visible, so correcting the auto-pick is one tap with no menu.
- */
 export function CategoryPicker({ value, onChange }: Props) {
   return (
-    <div
-      role="radiogroup"
+    <ToggleGroup
+      value={[value]}
+      onValueChange={(next) => {
+        const selected = next[0] as Category | undefined;
+        if (selected) onChange(selected);
+      }}
+      variant="outline"
+      spacing={0}
+      className="flex-wrap"
       aria-label="Category"
-      className="flex flex-wrap gap-2"
     >
-      {CATEGORIES.map((cat) => {
-        const selected = cat === value;
-        return (
-          <button
-            key={cat}
-            type="button"
-            role="radio"
-            aria-checked={selected}
-            onClick={() => onChange(cat)}
-            className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm transition-colors duration-150 ${
-              selected
-                ? "border-primary bg-primary-soft font-medium text-ink"
-                : "border-border bg-bg text-muted hover:border-border-strong hover:text-ink"
-            }`}
-          >
-            <span
-              className="size-2.5 rounded-full"
-              style={{ backgroundColor: CATEGORY_META[cat].color }}
-              aria-hidden
-            />
-            {cat}
-          </button>
-        );
-      })}
-    </div>
+      {CATEGORIES.map((cat) => (
+        <ToggleGroupItem
+          key={cat}
+          value={cat}
+          className={cn(
+            "gap-2 rounded-full px-3 py-1.5 data-[state=on]:border-primary data-[state=on]:bg-primary/10 data-[state=on]:font-medium",
+          )}
+        >
+          <span
+            className="size-2.5 rounded-full"
+            style={{ backgroundColor: CATEGORY_META[cat].color }}
+            aria-hidden
+          />
+          {cat}
+        </ToggleGroupItem>
+      ))}
+    </ToggleGroup>
   );
 }

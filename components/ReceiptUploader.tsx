@@ -1,7 +1,14 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { CameraIcon, UploadIcon, ReceiptIcon, PlusIcon } from "./icons";
+import {
+  IconCamera,
+  IconFileUpload,
+  IconPlus,
+  IconReceipt,
+} from "@tabler/icons-react";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { CameraCapture } from "./CameraCapture";
 
 type Props = {
@@ -20,9 +27,30 @@ export function ReceiptUploader({ onSelect, onManual, disabled }: Props) {
     if (file) onSelect(file);
   }
 
+  function openFilePicker() {
+    if (!disabled) fileRef.current?.click();
+  }
+
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-6">
       <div
+        role="region"
+        aria-label="Upload receipt"
+        tabIndex={disabled ? -1 : 0}
+        onKeyDown={(e) => {
+          if (disabled) return;
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            openFilePicker();
+          }
+        }}
+        className={cn(
+          "rounded-2xl border border-dashed bg-card px-5 py-8 outline-none transition-colors duration-200 ease-out sm:px-8 sm:py-10",
+          "focus-visible:ring-3 focus-visible:ring-ring/30",
+          "lg:flex lg:items-center lg:justify-between lg:gap-10 lg:text-left",
+          dragging ? "border-primary bg-primary/5" : "border-border",
+          disabled && "pointer-events-none opacity-50",
+        )}
         onDragOver={(e) => {
           e.preventDefault();
           if (!disabled) setDragging(true);
@@ -33,64 +61,58 @@ export function ReceiptUploader({ onSelect, onManual, disabled }: Props) {
           setDragging(false);
           if (!disabled) handleFiles(e.dataTransfer.files);
         }}
-        className={`relative flex flex-col items-center gap-5 rounded-xl border border-dashed px-6 py-12 text-center transition-colors duration-200 ${
-          dragging
-            ? "border-primary bg-primary-soft"
-            : "border-border-strong bg-surface"
-        }`}
       >
-        <span
-          className="grid size-14 place-items-center rounded-full bg-bg text-primary shadow-[0_1px_2px_rgba(0,0,0,0.04)]"
-          aria-hidden
-        >
-          <ReceiptIcon size={26} />
-        </span>
+        <div className="flex flex-col items-center gap-5 text-center lg:flex-row lg:items-start lg:text-left">
+          <span
+            className="grid size-12 shrink-0 place-items-center rounded-2xl bg-muted text-primary"
+            aria-hidden
+          >
+            <IconReceipt size={24} stroke={1.6} />
+          </span>
 
-        <div className="space-y-1.5">
-          <p className="font-serif text-xl tracking-tight text-ink">
-            Snap a receipt, skip the typing
-          </p>
-          <p className="mx-auto max-w-[42ch] text-sm leading-relaxed text-muted">
-            Take a photo, or upload an image or PDF. We&apos;ll read the merchant,
-            date, total, and items — you just confirm.
-          </p>
+          <div className="space-y-1.5">
+            <p className="font-medium text-foreground">Snap a receipt, skip the typing</p>
+            <p className="max-w-prose text-pretty text-sm leading-relaxed text-muted-foreground">
+              Take a photo, or upload an image or PDF. We&apos;ll read the merchant, date,
+              total, and items — you just confirm.
+            </p>
+            <p className="hidden text-xs text-muted-foreground lg:block">
+              or drag &amp; drop an image or PDF here
+            </p>
+          </div>
         </div>
 
-        <div className="flex w-full max-w-xs flex-col gap-2.5 sm:flex-row sm:justify-center">
-          <button
-            type="button"
+        <div className="mt-6 flex w-full flex-col gap-2.5 sm:flex-row lg:mt-0 lg:w-auto lg:min-w-[18rem] lg:shrink-0">
+          <Button
             disabled={disabled}
             onClick={() => setCameraOpen(true)}
-            className="inline-flex flex-1 items-center justify-center gap-2 rounded-md bg-primary px-4 py-2.5 text-sm font-medium text-primary-ink transition-[background-color,transform] duration-150 hover:bg-primary-hover active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50"
+            className="min-h-11 flex-1"
           >
-            <CameraIcon size={18} />
+            <IconCamera size={18} stroke={1.6} />
             Take photo
-          </button>
-          <button
-            type="button"
+          </Button>
+          <Button
+            variant="outline"
             disabled={disabled}
-            onClick={() => fileRef.current?.click()}
-            className="inline-flex flex-1 items-center justify-center gap-2 rounded-md border border-border-strong bg-bg px-4 py-2.5 text-sm font-medium text-ink transition-[background-color,transform] duration-150 hover:bg-surface-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50"
+            onClick={openFilePicker}
+            className="min-h-11 flex-1"
           >
-            <UploadIcon size={18} />
+            <IconFileUpload size={18} stroke={1.6} />
             Image or PDF
-          </button>
+          </Button>
         </div>
 
-        <p className="hidden text-xs text-muted sm:block">
+        <p className="mt-4 text-center text-xs text-muted-foreground lg:hidden">
           or drag &amp; drop an image or PDF here
         </p>
       </div>
 
-      <button
-        type="button"
-        disabled={disabled}
-        onClick={onManual}
-        className="inline-flex items-center justify-center gap-1.5 self-center rounded-md px-3 py-1.5 text-sm font-medium text-muted transition-colors hover:bg-surface-2 hover:text-ink disabled:cursor-not-allowed disabled:opacity-50"
-      >
-        <PlusIcon size={16} />
-        Enter manually instead
-      </button>
+      <div className="flex justify-center lg:justify-start">
+        <Button variant="ghost" disabled={disabled} onClick={onManual} className="min-h-11">
+          <IconPlus size={16} stroke={1.6} />
+          Enter manually instead
+        </Button>
+      </div>
 
       <input
         ref={fileRef}
@@ -103,15 +125,14 @@ export function ReceiptUploader({ onSelect, onManual, disabled }: Props) {
         }}
       />
 
-      {cameraOpen && (
-        <CameraCapture
-          onCapture={(file) => {
-            setCameraOpen(false);
-            onSelect(file);
-          }}
-          onClose={() => setCameraOpen(false)}
-        />
-      )}
+      <CameraCapture
+        open={cameraOpen}
+        onOpenChange={setCameraOpen}
+        onCapture={(file) => {
+          setCameraOpen(false);
+          onSelect(file);
+        }}
+      />
     </div>
   );
 }

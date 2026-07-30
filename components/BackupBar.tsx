@@ -1,12 +1,21 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { IconAlertTriangle, IconLoader2, IconUpload } from "@tabler/icons-react";
 import { exportTransactions, readSpreadsheet } from "@/lib/excel";
 import type { ImportedRow } from "@/lib/importer";
 import { todayISO } from "@/lib/format";
 import { newId } from "@/lib/id";
 import type { Transaction } from "@/lib/types";
-import { AlertIcon, RefreshIcon, UploadIcon } from "./icons";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 
 type ImportMode = "merge" | "replace";
 
@@ -35,11 +44,6 @@ function toTransaction(r: ImportedRow): Transaction {
   };
 }
 
-/**
- * Backup: export to .xlsx, or import from any .xlsx/.csv. Import runs the sheet
- * through the AI mapper so columns can be named or ordered anything, then asks
- * whether to merge or replace before touching saved data. (PRODUCT.md F8/F9)
- */
 export function BackupBar({ txs, onApply, onToast }: Props) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [phase, setPhase] = useState<Phase>({ kind: "idle" });
@@ -95,10 +99,7 @@ export function BackupBar({ txs, onApply, onToast }: Props) {
   }
 
   return (
-    <section
-      aria-labelledby="backup-heading"
-      className="rounded-xl border border-border bg-surface p-5 sm:p-6"
-    >
+    <Card className="bg-muted/30 shadow-none ring-1 ring-foreground/5">
       <input
         ref={inputRef}
         type="file"
@@ -107,114 +108,101 @@ export function BackupBar({ txs, onApply, onToast }: Props) {
         onChange={(e) => {
           const file = e.target.files?.[0];
           if (file) handleFile(file);
-          e.target.value = ""; // allow re-selecting the same file
+          e.target.value = "";
         }}
       />
 
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <CardHeader className="flex-row items-center justify-between gap-4">
         <div>
-          <h2 id="backup-heading" className="text-sm font-medium text-ink">
-            Backup &amp; restore
-          </h2>
-          <p className="mt-0.5 max-w-[48ch] text-xs leading-relaxed text-muted">
+          <CardTitle className="text-sm font-medium">Backup &amp; restore</CardTitle>
+          <CardDescription className="max-w-[48ch]">
             Save a spreadsheet copy, or import one in any layout — the importer
             reads the columns for you.
-          </p>
+          </CardDescription>
         </div>
 
         {phase.kind === "working" ? (
-          <p className="inline-flex shrink-0 items-center gap-2 text-sm text-muted">
-            <RefreshIcon size={16} className="animate-spin" />
+          <p className="inline-flex shrink-0 items-center gap-2 text-sm text-muted-foreground">
+            <IconLoader2 size={16} className="animate-spin" />
             Reading your file…
           </p>
         ) : (
           <div className="flex shrink-0 gap-2.5">
-            <button
-              type="button"
+            <Button
+              variant="outline"
               onClick={handleExport}
               disabled={txs.length === 0}
-              className="rounded-md border border-border-strong bg-bg px-3.5 py-2 text-sm font-medium text-ink transition-colors hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-50"
             >
               Export
-            </button>
-            <button
-              type="button"
-              onClick={() => inputRef.current?.click()}
-              className="inline-flex items-center gap-2 rounded-md border border-border-strong bg-bg px-3.5 py-2 text-sm font-medium text-ink transition-colors hover:bg-surface-2"
-            >
-              <UploadIcon size={16} />
+            </Button>
+            <Button variant="outline" onClick={() => inputRef.current?.click()}>
+              <IconUpload size={16} />
               Import
-            </button>
+            </Button>
           </div>
         )}
-      </div>
+      </CardHeader>
 
       {phase.kind === "review" && (
-        <div className="mt-5 rounded-lg border border-border bg-bg p-4">
-          <p className="text-sm text-ink">
-            Found{" "}
-            <span className="font-medium">
-              {phase.rows.length} expense{phase.rows.length > 1 ? "s" : ""}
-            </span>{" "}
-            in that file
-            {phase.skipped > 0 && (
-              <span className="text-muted">
-                {" "}
-                · {phase.skipped} row{phase.skipped > 1 ? "s" : ""} skipped
-              </span>
-            )}
-            .
-          </p>
-          <p className="mt-1 text-xs text-muted">
-            {txs.length > 0
-              ? "Add them to your current expenses, or replace everything with this file?"
-              : "Add them to your expenses?"}
-          </p>
-          <div className="mt-4 flex flex-col-reverse gap-2.5 sm:flex-row sm:items-center sm:justify-end">
-            <button
-              type="button"
-              onClick={() => setPhase({ kind: "idle" })}
-              className="rounded-md px-3.5 py-2 text-sm font-medium text-muted transition-colors hover:bg-surface-2 hover:text-ink"
-            >
-              Cancel
-            </button>
-            {txs.length > 0 && (
-              <button
-                type="button"
-                onClick={() => apply("replace")}
-                className="rounded-md border border-border-strong bg-bg px-3.5 py-2 text-sm font-medium text-danger transition-colors hover:bg-danger-soft"
-              >
-                Replace all
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={() => apply("merge")}
-              className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-ink transition-colors hover:bg-primary-hover"
-            >
-              {txs.length > 0 ? "Add to existing" : "Import"}
-            </button>
-          </div>
-        </div>
+        <CardContent>
+          <Card className="shadow-none ring-1 ring-foreground/5">
+            <CardContent className="pt-6">
+              <p className="text-sm">
+                Found{" "}
+                <span className="font-medium">
+                  {phase.rows.length} expense{phase.rows.length > 1 ? "s" : ""}
+                </span>{" "}
+                in that file
+                {phase.skipped > 0 && (
+                  <span className="text-muted-foreground">
+                    {" "}
+                    · {phase.skipped} row{phase.skipped > 1 ? "s" : ""} skipped
+                  </span>
+                )}
+                .
+              </p>
+              <p className="mt-1 text-xs text-muted-foreground">
+                {txs.length > 0
+                  ? "Add them to your current expenses, or replace everything with this file?"
+                  : "Add them to your expenses?"}
+              </p>
+              <div className="mt-4 flex flex-col-reverse gap-2.5 sm:flex-row sm:items-center sm:justify-end">
+                <Button variant="ghost" onClick={() => setPhase({ kind: "idle" })}>
+                  Cancel
+                </Button>
+                {txs.length > 0 && (
+                  <Button variant="destructive" onClick={() => apply("replace")}>
+                    Replace all
+                  </Button>
+                )}
+                <Button onClick={() => apply("merge")}>
+                  {txs.length > 0 ? "Add to existing" : "Import"}
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </CardContent>
       )}
 
       {phase.kind === "error" && (
-        <div className="mt-5 flex items-start gap-2.5 rounded-lg border border-border bg-danger-soft p-3.5 text-sm text-ink">
-          <span className="mt-0.5 shrink-0 text-danger">
-            <AlertIcon size={16} />
-          </span>
-          <div className="flex-1">
-            <p className="leading-relaxed">{phase.message}</p>
-            <button
-              type="button"
-              onClick={() => setPhase({ kind: "idle" })}
-              className="mt-1.5 text-xs font-medium text-muted underline-offset-2 hover:text-ink hover:underline"
-            >
-              Dismiss
-            </button>
-          </div>
-        </div>
+        <CardContent>
+          <Alert variant="destructive">
+            <IconAlertTriangle />
+            <AlertDescription>
+              <p className="leading-relaxed">{phase.message}</p>
+              <Button
+                type="button"
+                variant="link"
+                size="xs"
+                onClick={() => setPhase({ kind: "idle" })}
+                className="mt-1.5 h-auto p-0"
+              >
+                Dismiss
+              </Button>
+            </AlertDescription>
+          </Alert>
+        </CardContent>
       )}
-    </section>
+    </Card>
   );
 }

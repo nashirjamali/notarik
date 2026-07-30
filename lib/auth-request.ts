@@ -1,11 +1,24 @@
-import { cookies } from "next/headers";
-import { SESSION_COOKIE, verifySessionToken } from "./auth-session";
+import { createClient } from "@/lib/supabase/server";
+import type { User } from "@supabase/supabase-js";
+
+export async function getUser(): Promise<User | null> {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  return user;
+}
 
 export async function requireAuth(): Promise<Response | null> {
-  const store = await cookies();
-  const token = store.get(SESSION_COOKIE)?.value;
-  if (!token || !(await verifySessionToken(token))) {
+  const user = await getUser();
+  if (!user) {
     return Response.json({ error: "Unauthorized", code: "unauthorized" }, { status: 401 });
   }
   return null;
+}
+
+export async function requireUser(): Promise<User> {
+  const user = await getUser();
+  if (!user) throw new Error("Unauthorized");
+  return user;
 }

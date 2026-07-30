@@ -1,23 +1,26 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { CameraIcon, RefreshIcon, XIcon } from "./icons";
+import { IconCamera, IconLoader2, IconX } from "@tabler/icons-react";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 
 type Props = {
-  /** Called with the captured photo as a JPEG File. */
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
   onCapture: (file: File) => void;
-  onClose: () => void;
 };
 
-/**
- * A live camera overlay backed by getUserMedia, so "take a photo" works on
- * desktop webcams as well as phones — not just the file-picker capture hint.
- * Prefers the rear camera on mobile; falls back gracefully if denied.
- */
-export function CameraCapture({ onCapture, onClose }: Props) {
+export function CameraCapture({ open, onOpenChange, onCapture }: Props) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
-  const [error, setError] = useState<string>("");
+  const [error, setError] = useState("");
   const [ready, setReady] = useState(false);
 
   const stop = useCallback(() => {
@@ -26,6 +29,13 @@ export function CameraCapture({ onCapture, onClose }: Props) {
   }, []);
 
   useEffect(() => {
+    if (!open) {
+      stop();
+      setReady(false);
+      setError("");
+      return;
+    }
+
     let cancelled = false;
 
     async function start() {
@@ -63,16 +73,7 @@ export function CameraCapture({ onCapture, onClose }: Props) {
       cancelled = true;
       stop();
     };
-  }, [stop]);
-
-  // Close on Escape.
-  useEffect(() => {
-    function onKey(e: KeyboardEvent) {
-      if (e.key === "Escape") onClose();
-    }
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
+  }, [open, stop]);
 
   function shoot() {
     const video = videoRef.current;
@@ -98,67 +99,76 @@ export function CameraCapture({ onCapture, onClose }: Props) {
   }
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label="Take a photo of your receipt"
-      className="fixed inset-0 z-[var(--z-modal)] flex flex-col bg-black"
-    >
-      <div className="flex items-center justify-between px-4 py-3 text-white">
-        <span className="text-sm font-medium">Position the receipt in frame</span>
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Close camera"
-          className="grid size-9 place-items-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20"
-        >
-          <XIcon size={20} />
-        </button>
-      </div>
-
-      <div className="relative flex flex-1 items-center justify-center overflow-hidden">
-        {error ? (
-          <div className="flex max-w-xs flex-col items-center gap-4 px-6 text-center text-white">
-            <p className="text-sm leading-relaxed text-white/80">{error}</p>
-            <button
-              type="button"
-              onClick={onClose}
-              className="rounded-md border border-white/30 px-4 py-2 text-sm font-medium"
-            >
-              Go back
-            </button>
-          </div>
-        ) : (
-          <>
-            <video
-              ref={videoRef}
-              playsInline
-              muted
-              className="h-full w-full object-contain"
-            />
-            {!ready && (
-              <div className="absolute inset-0 flex items-center justify-center gap-2 text-sm text-white/70">
-                <RefreshIcon size={18} className="animate-spin" />
-                Starting camera…
-              </div>
-            )}
-          </>
-        )}
-      </div>
-
-      {!error && (
-        <div className="flex items-center justify-center px-4 py-6">
-          <button
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent
+        showCloseButton={false}
+        className="flex h-[100dvh] max-h-[100dvh] w-full max-w-none flex-col gap-0 rounded-none border-0 bg-black p-0 text-white sm:rounded-none"
+      >
+        <DialogHeader className="flex-row items-center justify-between px-4 py-3">
+          <DialogTitle className="text-sm font-medium text-white">
+            Position the receipt in frame
+          </DialogTitle>
+          <DialogDescription className="sr-only">
+            Take a photo of your receipt
+          </DialogDescription>
+          <Button
             type="button"
-            onClick={shoot}
-            disabled={!ready}
-            aria-label="Capture photo"
-            className="grid size-16 place-items-center rounded-full bg-white text-black ring-4 ring-white/30 transition-transform active:scale-95 disabled:opacity-40"
+            variant="ghost"
+            size="icon-sm"
+            onClick={() => onOpenChange(false)}
+            aria-label="Close camera"
+            className="text-white hover:bg-white/10 hover:text-white"
           >
-            <CameraIcon size={26} />
-          </button>
+            <IconX size={20} />
+          </Button>
+        </DialogHeader>
+
+        <div className="relative flex flex-1 items-center justify-center overflow-hidden">
+          {error ? (
+            <div className="flex max-w-xs flex-col items-center gap-4 px-6 text-center">
+              <p className="text-sm leading-relaxed text-white/80">{error}</p>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => onOpenChange(false)}
+                className="border-white/30 bg-transparent text-white hover:bg-white/10"
+              >
+                Go back
+              </Button>
+            </div>
+          ) : (
+            <>
+              <video
+                ref={videoRef}
+                playsInline
+                muted
+                className="h-full w-full object-contain"
+              />
+              {!ready && (
+                <div className="absolute inset-0 flex items-center justify-center gap-2 text-sm text-white/70">
+                  <IconLoader2 size={18} className="animate-spin" />
+                  Starting camera…
+                </div>
+              )}
+            </>
+          )}
         </div>
-      )}
-    </div>
+
+        {!error && (
+          <div className="flex items-center justify-center px-4 py-6">
+            <Button
+              type="button"
+              onClick={shoot}
+              disabled={!ready}
+              size="icon-lg"
+              aria-label="Capture photo"
+              className="size-16 rounded-full bg-white text-black ring-4 ring-white/30 hover:bg-white/90"
+            >
+              <IconCamera size={26} />
+            </Button>
+          </div>
+        )}
+      </DialogContent>
+    </Dialog>
   );
 }

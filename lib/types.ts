@@ -7,7 +7,10 @@ export const CATEGORIES = [
   "Other",
 ] as const;
 
-export type Category = (typeof CATEGORIES)[number];
+export type PresetCategory = (typeof CATEGORIES)[number];
+
+/** One of the presets, or custom text typed in when "Other" is picked. */
+export type Category = PresetCategory | (string & {});
 
 export interface Item {
   name: string;

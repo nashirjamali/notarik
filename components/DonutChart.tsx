@@ -1,7 +1,7 @@
 "use client";
 
 import { useId } from "react";
-import { CATEGORY_META } from "@/lib/categories";
+import { categoryMeta } from "@/lib/categories";
 import type { CategoryTotal } from "@/lib/recap";
 
 type Props = {
@@ -49,7 +49,7 @@ export function DonutChart({ slices, size = 168 }: Props) {
         cy={cy}
         r={r}
         fill="none"
-        stroke="var(--color-surface-2)"
+        stroke="var(--muted)"
         strokeWidth={stroke}
       />
       {segments.map(({ s, offset }) => {
@@ -62,7 +62,7 @@ export function DonutChart({ slices, size = 168 }: Props) {
             cy={cy}
             r={r}
             fill="none"
-            stroke={CATEGORY_META[s.category].color}
+            stroke={categoryMeta(s.category).color}
             strokeWidth={stroke}
             strokeDasharray={dash}
             strokeDashoffset={-offset}

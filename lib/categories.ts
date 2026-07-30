@@ -1,8 +1,8 @@
-import type { Category } from "./types";
+import type { Category, PresetCategory } from "./types";
 
 /** Visual + textual metadata for the fixed category set. */
 export const CATEGORY_META: Record<
-  Category,
+  PresetCategory,
   { color: string; hint: string }
 > = {
   Groceries: { color: "var(--color-cat-groceries)", hint: "Supermarkets, markets, food to cook at home" },
@@ -12,3 +12,10 @@ export const CATEGORY_META: Record<
   Bills: { color: "var(--color-cat-bills)", hint: "Utilities, subscriptions, phone, internet" },
   Other: { color: "var(--color-cat-other)", hint: "Anything that doesn't fit the rest" },
 };
+
+/** Custom category text (typed in under "Other") falls back to "Other" styling. */
+export function categoryMeta(category: Category): { color: string; hint: string } {
+  return Object.hasOwn(CATEGORY_META, category)
+    ? CATEGORY_META[category as PresetCategory]
+    : CATEGORY_META.Other;
+}

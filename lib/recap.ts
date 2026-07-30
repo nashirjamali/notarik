@@ -1,4 +1,4 @@
-import { CATEGORIES, type Category, type Transaction } from "./types";
+import type { Category, Transaction } from "./types";
 
 /** One category's slice of the recap. */
 export interface CategoryTotal {
@@ -20,13 +20,13 @@ export function categoryTotals(txs: Transaction[]): CategoryTotal[] {
     sums.set(tx.category, { total: prev.total + tx.total, count: prev.count + 1 });
   }
   const grand = txs.reduce((s, t) => s + t.total, 0);
-  return CATEGORIES.map((category) => {
-    const s = sums.get(category);
-    return s
-      ? { category, total: s.total, count: s.count, share: grand > 0 ? s.total / grand : 0 }
-      : null;
-  })
-    .filter((x): x is CategoryTotal => x !== null)
+  return [...sums.entries()]
+    .map(([category, s]) => ({
+      category,
+      total: s.total,
+      count: s.count,
+      share: grand > 0 ? s.total / grand : 0,
+    }))
     .sort((a, b) => b.total - a.total);
 }
 

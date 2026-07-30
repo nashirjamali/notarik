@@ -1,90 +1,257 @@
-<!-- SEED: re-run /impeccable document once there's code to capture the actual tokens and components. -->
 ---
 name: Notarik
 description: Photograph a receipt, get a categorized expense and a calm running recap — near-zero typing.
+colors:
+  background: "oklch(1 0 0)"
+  foreground: "oklch(0.145 0 0)"
+  primary: "oklch(0.841 0.238 128.85)"
+  primary-foreground: "oklch(0.405 0.101 131.063)"
+  secondary: "oklch(0.967 0.001 286.375)"
+  muted: "oklch(0.97 0 0)"
+  muted-foreground: "oklch(0.556 0 0)"
+  border: "oklch(0.922 0 0)"
+  input: "oklch(0.922 0 0)"
+  destructive: "oklch(0.577 0.245 27.325)"
+  surface: "oklch(0.985 0.003 285)"
+  surface-2: "oklch(0.965 0.005 285)"
+  ink: "oklch(0.24 0.028 285)"
+  cat-groceries: "oklch(0.6 0.12 150)"
+  cat-dining: "oklch(0.66 0.15 50)"
+  cat-transport: "oklch(0.58 0.13 245)"
+  cat-shopping: "oklch(0.56 0.16 305)"
+  cat-bills: "oklch(0.57 0.18 20)"
+  cat-other: "oklch(0.6 0.018 285)"
+  success: "oklch(0.58 0.12 150)"
+  warning: "oklch(0.74 0.15 75)"
+  danger: "oklch(0.56 0.2 24)"
+typography:
+  sans:
+    fontFamily: "Inter, var(--font-sans), system-ui, sans-serif"
+    fontSize: "0.9375rem"
+    fontWeight: 400
+    lineHeight: 1.5
+  heading:
+    fontFamily: "Inter, var(--font-sans), system-ui, sans-serif"
+    fontSize: "1.25rem"
+    fontWeight: 600
+    lineHeight: 1.25
+    letterSpacing: "-0.02em"
+  label:
+    fontFamily: "Inter, var(--font-sans), system-ui, sans-serif"
+    fontSize: "0.875rem"
+    fontWeight: 500
+    lineHeight: 1.4
+rounded:
+  sm: "6px"
+  md: "10px"
+  lg: "16px"
+  xl: "22px"
+  control: "calc(var(--radius) * 2.6)"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+components:
+  button-primary:
+    backgroundColor: "{colors.primary}"
+    textColor: "{colors.primary-foreground}"
+    rounded: "{rounded.control}"
+    padding: "0 12px"
+    height: "36px"
+  input:
+    backgroundColor: "{colors.input}"
+    rounded: "{rounded.control}"
+    height: "36px"
+  card:
+    backgroundColor: "{colors.background}"
+    rounded: "{rounded.control}"
 ---
 
 # Design System: Notarik
 
-## 1. Overview
+## Overview
 
 **Creative North Star: "The Calm Ledger"**
 
-Notarik removes the data-entry chore that kills the spending-tracking habit. The interface must feel like the *opposite* of the spreadsheet it replaces: unhurried, legible, and trustworthy. The numbers are the product — extraction accuracy and the recap are the whole bet — so the visual system gets out of their way. Think Notion's editorial calm and generous whitespace applied to a focused financial tool: a serif display voice for moments of hierarchy (the recap headline, a category total), a clean sans for the dense work (transaction rows, labels, line items).
+Notarik removes the data-entry chore that kills the spending-tracking habit. The interface should feel like the opposite of the spreadsheet it replaces: unhurried, legible, and trustworthy. The numbers are the product, so the visual system stays out of their way.
 
-Restraint is the doctrine. A single indigo/violet accent carries primary actions, the current selection, and state — never decoration. Everything else is a tinted neutral so a corrected total, a budget warning, or a category color reads instantly against a quiet ground. Trust is visual here: tabular figures, honest empty/loading/error states, and projections that *look* like estimates, never like promises.
+**Implementation stack (current):**
 
-This system explicitly rejects the **crypto/neon dashboard** aesthetic — no dark-mode neon gradients, no glassmorphism, no hype-y data viz. It equally rejects the **spreadsheet drudgery** (gridlines everywhere, gray-on-gray, no hierarchy) that is the very pain Notarik exists to remove.
+- **UI kit:** [shadcn/ui](https://ui.shadcn.com) — `base-luma` style, `neutral` base color, CSS variables in `app/globals.css`
+- **Primitives:** Base UI (`@base-ui/react`) under shadcn components
+- **Styling:** Tailwind CSS v4 + `tw-animate-css`
+- **Icons:** Tabler (`@tabler/icons-react`) in app and shadcn surfaces; hand-rolled SVGs in `components/icons.tsx` for receipt-flow affordances
+- **Theme:** `next-themes` — light mode default, system theme off, `.dark` tokens defined but not the primary experience
 
-**Key Characteristics:**
-- Calm, legible, trust-first — the data leads, the chrome recedes.
-- Restrained color: tinted neutrals + one indigo/violet accent (≤10% of any screen).
-- Editorial hierarchy (serif display) over dense, scannable sans body.
-- Mobile-first: the core loop is photo → extraction → reviewable entry, on a phone.
-- Honesty as a design value: estimates look like estimates.
+**Key characteristics:**
 
-## 2. Colors
+- Calm, legible, trust-first — data leads, chrome recedes
+- **Single type family:** Inter everywhere (no serif display layer)
+- **Restrained color:** neutral ground + one lime primary accent for actions and selection
+- **Domain colors:** fixed category hues and budget semantics live outside the shadcn palette
+- Mobile-first: photo → extraction → review on a phone
+- Honesty as a design value: estimates look like estimates, errors are plain-language
 
-Strategy: **Restrained** — tinted neutrals do the work, one saturated accent earns attention. Anchor hue: **indigo/violet**.
+This system rejects crypto/neon dashboards, glassmorphism, and spreadsheet drudgery (gridlines everywhere, flat gray hierarchy).
 
-### Primary
-- **Indigo Accent** `[to be resolved during implementation — indigo/violet, OKLCH]`: Primary actions (Add receipt, Save), current selection, focus rings, and active state indicators only.
+## Colors
 
-### Neutral
-- **Ink** `[to be resolved]`: Primary text and figures. Pushed toward the dark end of the ramp for ≥4.5:1 body contrast — no elegant-but-unreadable light gray.
-- **Muted Ink** `[to be resolved]`: Secondary text, labels, captions. Still ≥4.5:1 on its background.
-- **Ground / Surface** `[to be resolved]`: App background and a second, slightly cooler panel layer for nav/toolbars/cards. A true off-white or faintly indigo-tinted neutral — **not** a warm cream/sand bg.
+Strategy: **Restrained** — neutral ground, one saturated accent for primary actions. Anchor hue after shadcn install: **lime / yellow-green** (not the original indigo sketch).
 
-### Category & semantic colors (to define at implementation)
-- **Six category hues** (Groceries, Dining, Transport, Shopping, Bills, Other): a small, fixed, color-blind-safe set, each used consistently in the list, the recap chart, and budget bars.
-- **Status:** success (remaining / on track), amber (near limit), red (over / deficit) for budget indicators and corrections.
+### Token layers
 
-### Named Rules
-**The One Voice Rule.** Indigo appears on ≤10% of any screen. Its rarity is what makes "this is the action" and "this is selected" unmistakable.
-**The Honest-Money Rule.** Projection and estimate surfaces never use the confident primary accent as if they were facts — they are visibly muted/labelled.
+Two layers coexist in `app/globals.css`. Know which one you are touching:
 
-## 3. Typography
+| Layer | Where | Used for |
+|-------|--------|----------|
+| **shadcn semantic** | `:root` / `.dark` CSS variables (`--primary`, `--foreground`, `--muted`, …) | Buttons, inputs, cards, alerts, dialogs — anything using `bg-primary`, `text-muted-foreground`, etc. |
+| **Notarik domain** | `@theme` block (`--color-surface`, `--color-cat-*`, `--color-success`, …) | Panels, category chart/list colors, budget status, legacy `text-ink` / `bg-surface` utilities |
 
-**Display Font:** `[serif display to be chosen at implementation]` (with Georgia, serif fallback)
-**Body Font:** `[sans to be chosen at implementation]` (with system-ui, sans-serif fallback)
+`@theme inline` maps shadcn variables into Tailwind color utilities. **Primary in the UI is the shadcn lime token**, not the older indigo values still commented in the top `@theme` block.
 
-**Character:** A contrast-axis pairing (serif + sans), not two similar sans. The serif gives the recap and key totals an editorial, considered presence; the sans keeps transaction rows, labels, and line items crisp and dense. Numbers use **tabular (lining) figures** everywhere money appears, so columns align and totals are scannable.
+### Primary (shadcn)
 
-### Hierarchy
-- **Display** (serif, ~2–2.5rem, tight line-height): recap headline, hero totals. Fixed rem scale, not fluid clamp — this is product UI.
-- **Headline** (serif or sans semibold, ~1.5rem): section headers (Transactions, Recap, Budget).
-- **Title** (sans medium, ~1.125rem): card/row titles, merchant names.
-- **Body** (sans regular, ~0.9375–1rem, 1.5 line-height): descriptions, line items; prose capped 65–75ch.
-- **Label** (sans medium, ~0.8125rem): field labels, category chips, metadata. Sentence case — **no** tracked all-caps eyebrows.
+| Token | OKLCH | Role |
+|-------|-------|------|
+| `--primary` | `oklch(0.841 0.238 128.85)` | Primary buttons, brand mark fill, active nav, links |
+| `--primary-foreground` | `oklch(0.405 0.101 131.063)` | Text and icons on primary fill |
+| `--ring` | `oklch(0.708 0 0)` | Focus rings on shadcn controls (neutral gray) |
 
-### Named Rules
-**The Tabular-Figures Rule.** Every monetary value uses tabular lining figures. Misaligned digits read as untrustworthy in a money tool.
+### Neutrals (shadcn + Notarik)
 
-## 4. Elevation
+| Token | OKLCH | Role |
+|-------|-------|------|
+| `--background` | white (light) / `oklch(0.145 0 0)` (dark) | Page ground |
+| `--foreground` | `oklch(0.145 0 0)` (light) | Primary text |
+| `--muted-foreground` | `oklch(0.556 0 0)` | Secondary text, captions, metadata — ≥4.5:1 on white |
+| `--border` / `--input` | `oklch(0.922 0 0)` | Borders and input fills |
+| `--color-surface` | `oklch(0.985 0.003 285)` | Tinted panels (auth aside, nav areas) |
+| `--color-surface-2` | `oklch(0.965 0.005 285)` | Nested fill / hover on custom surfaces |
+| `--color-ink` | `oklch(0.24 0.028 285)` | Legacy body emphasis where `foreground` is not used |
 
-Flat by default, in keeping with the **Responsive** (not choreographed) motion energy. Depth is conveyed primarily through tonal layering — the cooler panel surface against the ground — rather than heavy shadows. Shadows appear only as a response to state (a lifted active card, a focused field, an open dialog), never as ambient decoration. No glassmorphism.
+Ground is **pure white**, not warm cream/sand. Panel tints lean slightly cool (hue ~285).
 
-### Named Rules
-**The Flat-By-Default Rule.** Surfaces are flat at rest; shadow is a state response, not a resting style.
+### Category hues (Notarik domain)
 
-## 5. Components
+Fixed, color-blind-conscious set — used in recap chart, category chips, and list accents:
 
-<!-- Omitted in seed — no components exist yet. Re-run /impeccable document once the UI is built to capture buttons, the receipt-review card, transaction rows, category chips, budget bars, and the recap chart. -->
+| Category | OKLCH |
+|----------|-------|
+| Groceries | `oklch(0.6 0.12 150)` |
+| Dining | `oklch(0.66 0.15 50)` |
+| Transport | `oklch(0.58 0.13 245)` |
+| Shopping | `oklch(0.56 0.16 305)` |
+| Bills | `oklch(0.57 0.18 20)` |
+| Other | `oklch(0.6 0.018 285)` |
 
-## 6. Do's and Don'ts
+### Semantic / status
 
-### Do:
-- **Do** keep the data the hero — tinted neutrals for surfaces, indigo accent reserved for action/selection/state.
-- **Do** use tabular lining figures for every monetary value.
-- **Do** make body text ≥4.5:1 against its background; bump toward Ink if contrast is even close.
-- **Do** give every state an honest treatment: skeleton loaders for extraction, an empty state that teaches the first-receipt flow, clear error recovery.
-- **Do** keep projections visibly labelled as estimates ("Estimated if your current pace continues") and muted, per §8c of PRODUCT.md.
-- **Do** design mobile-first; the photo → extraction → review path must be flawless on a phone.
+| Token | OKLCH | Role |
+|-------|-------|------|
+| `--destructive` (shadcn) | `oklch(0.577 0.245 27.325)` | Errors, delete actions |
+| `--color-success` | `oklch(0.58 0.12 150)` | Budget on track / remaining |
+| `--color-warning` | `oklch(0.74 0.15 75)` | Budget near limit |
+| `--color-danger` | `oklch(0.56 0.2 24)` | Budget over / deficit |
 
-### Don't:
-- **Don't** ship the **crypto/neon dashboard** look: no dark-mode neon gradients, no glassmorphism, no hype-y data viz.
-- **Don't** recreate the **spreadsheet** it replaces: no gridlines-everywhere, no gray-on-gray, no flat hierarchy.
-- **Don't** use a warm cream/sand/paper body background "because receipts" — warmth, if any, lives in accent and type, not the ground.
-- **Don't** use tracked all-caps eyebrows above every section, numbered section markers, or identical icon-card grids.
-- **Don't** use gradient text or colored side-stripe borders (`border-left` as accent) anywhere.
-- **Don't** let the accent leak into decoration — if indigo is on more than ~10% of the screen, something is wrong.
+Chart series (`--chart-1` … `--chart-5`) follow shadcn defaults (blue-violet ramp) if Recharts needs them; the donut recap uses category tokens instead.
+
+### Named rules
+
+**The One Voice Rule.** Primary lime appears on primary actions, selection, and the brand mark — not as ambient decoration.
+
+**The Honest-Money Rule.** Projections and estimates stay muted and labelled; they do not use primary fill as if they were facts.
+
+## Typography
+
+**Family:** [Inter](https://fonts.google.com/specimen/Inter) via `next/font/google`, exposed as `--font-sans`.
+
+**Heading alias:** `--font-heading` resolves to the same Inter stack (`@theme inline`). There is **no serif display font** in the current build. `font-heading` means semibold Inter with tighter tracking, not a separate typeface.
+
+**Character:** Single sans throughout — product UI density and familiarity over editorial contrast. Money uses **tabular lining figures** via the `.nums` utility (`font-variant-numeric: tabular-nums lining-nums`).
+
+### Hierarchy (fixed rem scale)
+
+| Role | Classes / size | Use |
+|------|----------------|-----|
+| Page title | `text-2xl font-semibold tracking-tight` | Auth titles, major section openers |
+| Section heading | `font-heading text-xl` – `text-2xl` | Transactions, Recap, Review card |
+| Emphasis figure | `font-heading text-3xl` – `text-4xl` + `.nums` | Budget total, editable receipt total |
+| Body | `text-sm` – `text-base`, `leading-relaxed` | Descriptions, line items; prose ≤65–75ch |
+| Label | `text-xs` – `text-sm font-medium` | Field labels, metadata. **Sentence case** — no tracked all-caps eyebrows |
+| Control | `text-sm font-medium` | Buttons, toggles |
+
+### Named rules
+
+**The Tabular-Figures Rule.** Every monetary value uses `.nums` so columns align and totals scan cleanly.
+
+## Elevation
+
+**Flat by default.** Depth comes from tonal layering (`background` vs `surface` vs `muted`) more than shadow.
+
+- **Cards:** `shadow-md` + `ring-1 ring-foreground/5` at rest (shadcn `Card`) — light lift, not heavy chrome
+- **Inputs:** `bg-input/50`, focus via `ring-3 ring-ring/30` — state-driven, not ambient glow
+- **Dialogs:** shadcn overlay + centered panel; no glassmorphism
+- **Global focus:** `:focus-visible` outline uses `var(--color-primary)` in base layer (lime) with 2px offset
+
+**Motion:** `tw-animate-css` for enter/exit; custom `--ease-out-quint` available. All motion respects `prefers-reduced-motion: reduce` (instant transitions).
+
+**Z-index scale:** `--z-sticky: 100`, `--z-modal: 500`, `--z-toast: 600`.
+
+### Named rules
+
+**The Flat-By-Default Rule.** Shadow and ring respond to component state; they are not decorative wallpaper.
+
+## Components
+
+Built on shadcn `base-luma` — pill-heavy radii (`rounded-3xl` / `rounded-4xl` on inputs, buttons, cards).
+
+### shadcn primitives (`components/ui/`)
+
+| Component | Notes |
+|-----------|--------|
+| **Button** | Variants: `default` (primary fill), `outline`, `secondary`, `ghost`, `destructive`, `link`. Sizes `xs`–`lg`. Active press: `translate-y-px`. |
+| **Input** | Pill shape, `bg-input/50`, invalid state via `aria-invalid` |
+| **Card** | Rounded container, optional header/title/description/footer slots |
+| **Alert** | Default + `destructive`; used for inline form errors |
+| **Dialog** | Modal pattern with Tabler close icon |
+| **Select, Label, Badge, Progress, Skeleton** | Standard shadcn/base-luma styling |
+| **Sonner** | Bottom-center toasts, `richColors` enabled |
+
+### App components (domain)
+
+| Component | Notes |
+|-----------|--------|
+| **ReceiptUploader** | Core add-receipt entry; camera + file upload |
+| **ReviewCard** | Post-extraction edit surface; large `.nums` total |
+| **TransactionList** | Searchable list, collapsible line items, category color dots |
+| **Recap + DonutChart** | Category breakdown; hand-built SVG donut using `categoryMeta` colors |
+| **BudgetPanel** | Monthly cap, progress bar, per-category read-only breakdown |
+| **Projection** | Muted estimate copy per PRODUCT.md §8c |
+| **AuthShell** | Split auth layout: `bg-surface` marketing panel + form column |
+| **MonthSelector, BackupBar, ProcessingState, CameraCapture** | Supporting flow UI |
+
+**Icon convention:** Tabler at 1.6 stroke in feature components; custom icons match that weight in `components/icons.tsx`.
+
+## Do's and Don'ts
+
+### Do
+
+- Use **shadcn semantic tokens** (`primary`, `foreground`, `muted-foreground`, `destructive`) for interactive UI
+- Use **category tokens** (`bg-cat-*`, `var(--color-cat-*)`) only for category meaning in charts, chips, and list accents
+- Apply **`.nums`** on every IDR amount
+- Keep body and muted text **≥4.5:1** on their backgrounds
+- Ship honest states: skeleton loaders during extraction, teaching empty states, plain-language errors (`lib/auth-errors.ts` pattern)
+- Label projections as estimates and keep them visually muted
+- Design mobile-first for the receipt capture → review path
+
+### Don't
+
+- Don't reintroduce a **serif display** layer without revisiting this document — the current system is single-family Inter
+- Don't assume **indigo** is still the primary accent; shadcn theme uses **lime**
+- Don't mix token layers blindly (`text-primary-ink` vs `text-primary-foreground` — prefer shadcn `primary-foreground` on new work)
+- Don't ship crypto/neon dashboards, glassmorphism, or hype-y chart chrome
+- Don't use warm cream/sand page backgrounds
+- Don't use tracked all-caps eyebrows, numbered section markers, gradient text, or colored side-stripe borders
+- Don't let primary fill leak into decoration — if lime covers more than ~10% of a screen, something is wrong

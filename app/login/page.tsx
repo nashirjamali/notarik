@@ -1,97 +1,114 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
+import { AuthDivider } from "@/components/auth/AuthDivider";
+import { AuthShell } from "@/components/auth/AuthShell";
+import { GoogleAuthButton } from "@/components/auth/GoogleAuthButton";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { humanizeAuthError } from "@/lib/auth-errors";
+import { createClient } from "@/lib/supabase/client";
 
 export default function LoginPage() {
   const router = useRouter();
-  const [username, setUsername] = useState("");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    const oauthError = new URLSearchParams(window.location.search).get("error");
+    if (oauthError) {
+      setError(humanizeAuthError(oauthError));
+    }
+  }, []);
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setLoading(true);
     setError("");
     try {
-      const res = await fetch("/api/auth/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username, password }),
+      const supabase = createClient();
+      const { error: signInError } = await supabase.auth.signInWithPassword({
+        email,
+        password,
       });
-      const data = await res.json();
-      if (!res.ok) {
-        setError(data?.error ?? "Login failed.");
+      if (signInError) {
+        setError(humanizeAuthError(signInError.message));
         return;
       }
       const from = new URLSearchParams(window.location.search).get("from");
       router.replace(from && from.startsWith("/") && from !== "/login" ? from : "/");
       router.refresh();
     } catch {
-      setError("Could not reach the server.");
+      setError("Could not reach the server. Check your connection and try again.");
     } finally {
       setLoading(false);
     }
   }
 
   return (
-    <div className="mx-auto flex min-h-dvh max-w-sm flex-col justify-center px-5 py-12">
-      <div className="flex items-center gap-2.5">
-        <span className="grid size-8 place-items-center rounded-md bg-primary font-serif text-lg leading-none text-primary-ink">
-          N
-        </span>
-        <span className="text-base font-semibold tracking-tight text-ink">Notarik</span>
-      </div>
+    <AuthShell
+      title="Welcome back"
+      description="Sign in to open your recap and add receipts."
+      footer={
+        <>
+          No account yet?{" "}
+          <Link href="/signup" className="font-medium text-primary underline-offset-4 hover:underline">
+            Create one
+          </Link>
+        </>
+      }
+    >
+      <div className="space-y-5">
+        {error && (
+          <Alert variant="destructive">
+            <AlertDescription>{error}</AlertDescription>
+          </Alert>
+        )}
 
-      <form onSubmit={handleSubmit} className="mt-10 space-y-5">
-        <div>
-          <h1 className="font-serif text-2xl tracking-tight text-ink">Sign in</h1>
-          <p className="mt-1 text-sm text-muted">Enter your credentials to continue.</p>
-        </div>
+        <GoogleAuthButton label="Sign in with Google" disabled={loading} onError={setError} />
+        <AuthDivider />
 
-        <div className="space-y-4">
-          <label className="block">
-            <span className="text-sm font-medium text-ink">Username</span>
-            <input
-              type="text"
-              name="username"
-              autoComplete="username"
-              required
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              className="mt-1.5 w-full rounded-md border border-border-strong bg-bg px-3 py-2.5 text-sm text-ink outline-none ring-primary/30 transition focus:border-primary focus:ring-2"
-            />
-          </label>
+        <form onSubmit={handleSubmit} className="space-y-5">
+          <div className="space-y-2">
+          <Label htmlFor="email">Email</Label>
+          <Input
+            id="email"
+            type="email"
+            name="email"
+            autoComplete="email"
+            inputMode="email"
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            disabled={loading}
+          />
+          </div>
 
-          <label className="block">
-            <span className="text-sm font-medium text-ink">Password</span>
-            <input
+          <div className="space-y-2">
+            <Label htmlFor="password">Password</Label>
+            <Input
+              id="password"
               type="password"
               name="password"
               autoComplete="current-password"
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="mt-1.5 w-full rounded-md border border-border-strong bg-bg px-3 py-2.5 text-sm text-ink outline-none ring-primary/30 transition focus:border-primary focus:ring-2"
+              disabled={loading}
             />
-          </label>
-        </div>
+          </div>
 
-        {error && (
-          <p className="rounded-md border border-border bg-danger-soft px-3 py-2 text-sm text-ink">
-            {error}
-          </p>
-        )}
-
-        <button
-          type="submit"
-          disabled={loading}
-          className="w-full rounded-md bg-primary px-4 py-2.5 text-sm font-medium text-primary-ink transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          {loading ? "Signing in…" : "Sign in"}
-        </button>
-      </form>
-    </div>
+          <Button type="submit" className="w-full" size="lg" disabled={loading}>
+            {loading ? "Signing in…" : "Sign in"}
+          </Button>
+        </form>
+      </div>
+    </AuthShell>
   );
 }
