@@ -1,5 +1,5 @@
 import { ensureDb } from "./db";
-import type { Transaction } from "./types";
+import type { Item, Transaction } from "./types";
 
 type TransactionRow = {
   id: string;
@@ -66,6 +66,19 @@ export async function deleteTransaction(id: string): Promise<boolean> {
   const db = await ensureDb();
   const { rowCount } = await db.query(`DELETE FROM transactions WHERE id = $1`, [id]);
   return (rowCount ?? 0) > 0;
+}
+
+export async function updateTransactionItems(
+  id: string,
+  items: Item[],
+): Promise<Transaction | null> {
+  const db = await ensureDb();
+  const { rows } = await db.query<TransactionRow>(
+    `UPDATE transactions SET items = $2 WHERE id = $1
+     RETURNING id, merchant, date, total, currency, category, items, created_at, image_thumb`,
+    [id, JSON.stringify(items)],
+  );
+  return rows[0] ? rowToTransaction(rows[0]) : null;
 }
 
 export async function replaceTransactions(txs: Transaction[]): Promise<Transaction[]> {

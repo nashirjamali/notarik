@@ -168,6 +168,28 @@ export default function Home() {
     }
   }
 
+  async function handleDeleteItem(txId: string, itemIndex: number) {
+    const tx = saved.find((t) => t.id === txId);
+    if (!tx) return;
+    const nextItems = tx.items.filter((_, i) => i !== itemIndex);
+    try {
+      const res = await fetch("/api/transactions", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: txId, items: nextItems }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setToast(data?.error ?? "Could not delete item.");
+        return;
+      }
+      setSaved(Array.isArray(data.transactions) ? data.transactions : []);
+      setToast("Item deleted");
+    } catch {
+      setToast("Could not delete item.");
+    }
+  }
+
   async function handleBudget(next: number | null) {
     try {
       const res = await fetch("/api/budget", {
@@ -362,6 +384,7 @@ export default function Home() {
             <TransactionList
               txs={shownTxs}
               onDelete={handleDelete}
+              onDeleteItem={handleDeleteItem}
               grouped={activePeriod === "all"}
             />
             <BackupBar txs={saved} onApply={handleImport} onToast={setToast} />

@@ -18,6 +18,7 @@ const PAGE_SIZE = 25;
 type Props = {
   txs: Transaction[];
   onDelete: (id: string) => void;
+  onDeleteItem?: (txId: string, itemIndex: number) => void;
   /** Show month subheaders + per-month totals (used when viewing all time). */
   grouped: boolean;
 };
@@ -35,7 +36,7 @@ function matches(tx: Transaction, q: string): boolean {
  * year of receipts never becomes an endless scroll. When scoped to all time it
  * groups under month subheaders with each month's total. (PRODUCT.md F5/F13)
  */
-export function TransactionList({ txs, onDelete, grouped }: Props) {
+export function TransactionList({ txs, onDelete, onDeleteItem, grouped }: Props) {
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(1);
 
@@ -130,7 +131,12 @@ export function TransactionList({ txs, onDelete, grouped }: Props) {
                     </span>
                   </li>
                 )}
-                <Row tx={tx} onDelete={onDelete} withHeader={showHeader} />
+                <Row
+                  tx={tx}
+                  onDelete={onDelete}
+                  onDeleteItem={onDeleteItem}
+                  withHeader={showHeader}
+                />
               </Fragment>
             );
           })}
@@ -195,10 +201,12 @@ function PageButton({
 function Row({
   tx,
   onDelete,
+  onDeleteItem,
   withHeader,
 }: {
   tx: Transaction;
   onDelete: (id: string) => void;
+  onDeleteItem?: (txId: string, itemIndex: number) => void;
   withHeader: boolean;
 }) {
   const [open, setOpen] = useState(false);
@@ -278,19 +286,29 @@ function Row({
           {tx.items.map((it, idx) => (
             <li
               key={idx}
-              className="flex items-baseline justify-between gap-4 py-1.5"
+              className="group/item flex items-baseline justify-between gap-4 py-1.5"
             >
-              <span className="text-ink">
+              <span className="min-w-0 truncate text-ink">
                 {it.qty && it.qty > 1 && (
                   <span className="nums mr-1.5 text-muted">{it.qty}×</span>
                 )}
                 {it.name}
               </span>
-              {it.price != null && (
-                <span className="nums shrink-0 text-muted">
-                  {formatIDR(it.price)}
-                </span>
-              )}
+              <span className="flex shrink-0 items-baseline gap-1.5">
+                {it.price != null && (
+                  <span className="nums text-muted">{formatIDR(it.price)}</span>
+                )}
+                {onDeleteItem && (
+                  <button
+                    type="button"
+                    onClick={() => onDeleteItem(tx.id, idx)}
+                    aria-label={`Delete ${it.name}`}
+                    className="rounded-md p-1 text-muted opacity-0 transition-colors hover:bg-danger-soft hover:text-danger group-hover/item:opacity-100"
+                  >
+                    <TrashIcon size={14} />
+                  </button>
+                )}
+              </span>
             </li>
           ))}
         </ul>
