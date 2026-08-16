@@ -1,8 +1,8 @@
 # Notarik — Product Specification
 
-**Version:** 0.1 (prototype scope)
+**Version:** 0.2 (personal finance dashboard, Phase 1)
 **Author:** Nashir Jamali
-**Context:** Web product that solves a real problem in ~1 day.
+**Context:** Receipt-first personal expense tracker, now wrapped in a dashboard shell.
 
 ---
 
@@ -16,10 +16,10 @@ Recording personal expenses from paper receipts is manual and tedious. Today the
 
 ## 2. Goal & non-goals
 
-**Goal:** Remove the manual data-entry step. A user photographs a receipt and gets a correct, categorized expense entry, plus a running per-category recap — with as little typing as possible.
+**Goal:** Remove the manual data-entry step, then show the result as a calm personal-finance dashboard: monthly spend vs budget, cashflow, a transaction ledger, and an honest recap.
 
-**Non-goals (for this prototype):**
-- Not a full budgeting / accounting suite (no bank sync, no budgets, no forecasting).
+**Non-goals (Phase 1):**
+- Not a bank-sync / accounting suite, multi-currency wallet, invoices, or P2P send/request (kit screens that do not fit personal receipt tracking).
 - Not multi-user or team expense management.
 - Not a bill-splitting app (deferred — see §9).
 
@@ -43,12 +43,12 @@ Success on this single job is the whole bet. If extraction is accurate and the r
 
 ## 5. Core user flow
 
-1. **Open app** → see the recap dashboard (empty state on first use).
-2. **Add receipt** → upload a photo or use the device camera.
+1. **Open app** → Home dashboard (this month's spent vs remaining, stats, cashflow, recent receipts).
+2. **Add receipt** → from Home, photograph, upload, or enter manually (modal over the dashboard).
 3. **Processing** → image is sent to AI vision; a loading state is shown.
 4. **Review extracted entry** → app shows merchant, date, total, items, and an auto-assigned category. User can accept or quickly correct the category/total.
-5. **Save** → entry is added to the list and the per-category recap updates.
-6. **View recap** → list of all transactions + a per-category summary (amounts + a simple chart).
+5. **Save** → entry is added; Home, Transactions, and Reports update.
+6. **Browse** → Transactions (search, month/category filter, detail), Reports (recap, budget, projection), Settings (budget, Excel backup, sign out).
 
 **Critical path that must not break:** step 2 → 3 → 4 (photo → extraction → reviewable entry). This is the product.
 
@@ -63,9 +63,12 @@ Success on this single job is the whole bet. If extraction is accurate and the r
 | F2 | AI vision extraction | Extract merchant, date, line items, **final payable total**. |
 | F3 | Auto-categorization | Assign one category from a small fixed set. |
 | F4 | Review & correct | User can fix category and total before saving. |
-| F5 | Transaction list | All saved entries, newest first. |
-| F6 | Per-category recap | Totals per category + one simple chart. |
-| F7 | Local persistence | Data survives refresh (local storage). |
+| F5 | Transaction list | Ledger with search, month/category filter, and detail drawer. |
+| F6 | Per-category recap | Totals per category + chart, on Reports. |
+| F7 | Persistence | Postgres via the app API; session cookie auth. |
+| F14 | Home dashboard | Monthly spent/remaining, stats, daily cashflow, recent transactions. |
+| F15 | Reports | Recap, single monthly budget, honest spend projection. |
+| F16 | Settings | Budget, Excel backup/restore, sign out. |
 | F8 | Export to Excel | Download all transactions as .xlsx — manual backup against local-storage loss. |
 | F9 | Import from Excel | Restore transactions from a previously exported .xlsx. |
 
@@ -77,12 +80,13 @@ Success on this single job is the whole bet. If extraction is accurate and the r
 | F12 | Delete an entry | Basic data management. |
 | F13 | Per-item view | Expand a transaction to see line items. |
 
-### Won't-have (this prototype — stated deliberately)
+### Won't-have (Phase 1 — kit screens deferred)
+- Wallet, invoices, recipients, send/request money.
 - Split bill.
-- Auth / accounts / sync.
-- Multi-currency, full-text search.
+- Multi-user accounts, bank sync, multi-currency.
+- Help Center, inbox, notifications, integrations, plan & billing.
 
-> **Priority note (read before building):** F1–F9 are the core. The backup pair (F8/F9) is worth doing because it removes a real data-loss risk that local storage introduces — and it's cheap. Budget (F10) and projection (F11) add great product value and make the recap forward-looking, **but only build them once the core loop is solid and shipped.** It is better to ship F1–F9 polished than F1–F11 half-working. If time runs short, F10/F11 move to "what I'd do next" in the README — which is itself a strong scoping signal.
+> **Phase 1 dashboard:** Home, Transactions, Reports, and Settings are in scope. Wallet, invoices, P2P send, and Help remain deferred. Receipt capture is still the critical path.
 
 ---
 
@@ -113,7 +117,7 @@ Budget {
 }
 ```
 
-Stored in local storage as JSON. No backend database for the prototype.
+Stored in Postgres (`transactions`, single `budget` row). Single-user env credentials; no per-user `user_id` yet.
 
 ---
 
@@ -208,7 +212,7 @@ Split bill is a real, wanted need but is its own feature (assign items to people
 | API | Next.js API route | Keeps the Gemini key server-side, never in the browser. |
 | Charts | Recharts | Quick category chart. |
 | Excel I/O | SheetJS (xlsx) | Read/write .xlsx for export & import (F8/F9). |
-| Persistence | Local storage | Sufficient to prove the loop; no auth needed. |
+| Persistence | Postgres | Survives refresh; auth is a session cookie. |
 | Hosting | Vercel | Required public live URL; one-command deploy. |
 
 **Security note:** the Gemini API key lives only in a server-side environment variable and is never exposed to the client.

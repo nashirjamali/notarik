@@ -5,11 +5,12 @@ import {
   sessionCookieOptions,
   SESSION_COOKIE,
 } from "@/lib/auth-session";
+import { verifyUserCredentials } from "@/lib/auth-users";
 
 export const runtime = "nodejs";
 
 export async function POST(request: Request): Promise<Response> {
-  if (!process.env.AUTH_USERNAME || !process.env.AUTH_PASSWORD || !process.env.AUTH_SECRET) {
+  if (!process.env.AUTH_SECRET) {
     return Response.json(
       { error: "Auth is not configured.", code: "auth_not_configured" },
       { status: 503 },
@@ -26,8 +27,26 @@ export async function POST(request: Request): Promise<Response> {
   const username = typeof body.username === "string" ? body.username : "";
   const password = typeof body.password === "string" ? body.password : "";
 
-  if (!verifyCredentials(username, password)) {
-    return Response.json({ error: "Invalid username or password.", code: "invalid_credentials" }, { status: 401 });
+  if (!username || !password) {
+    return Response.json(
+      { error: "Invalid username or password.", code: "invalid_credentials" },
+      { status: 401 },
+    );
+  }
+
+  try {
+    const user = await verifyUserCredentials(username, password);
+    if (!user && !verifyCredentials(username, password)) {
+      return Response.json(
+        { error: "Invalid username or password.", code: "invalid_credentials" },
+        { status: 401 },
+      );
+    }
+  } catch (err) {
+    console.error("login", err);
+    if (!verifyCredentials(username, password)) {
+      return Response.json({ error: "Could not sign in.", code: "db_error" }, { status: 500 });
+    }
   }
 
   const token = await createSessionToken();

@@ -27,17 +27,22 @@ This system explicitly rejects the **crypto/neon dashboard** aesthetic — no da
 
 Strategy: **Restrained** — tinted neutrals do the work, one saturated accent earns attention. Anchor hue: **indigo/violet**.
 
+Resolved from the Notarik Dashboard UI Kit (Figma) Colors style guide — see [`app/globals.css`](app/globals.css) `@theme` for the token source of truth (raw scale + semantic aliases).
+
 ### Primary
-- **Indigo Accent** `[to be resolved during implementation — indigo/violet, OKLCH]`: Primary actions (Add receipt, Save), current selection, focus rings, and active state indicators only.
+- **Indigo Accent** `--color-primary` / `oklch(0.535 0.227 288.3)` (`#6F45E5`): Primary actions (Add receipt, Save), current selection, focus rings, and active state indicators only.
+- **Primary hover/active** `--color-primary-hover` (`#42238F`): pressed/hover state for primary-filled controls.
+- **Primary soft** `--color-primary-soft` (`#ECEAFD`): tinted selection background, focus-ring wash.
 
 ### Neutral
-- **Ink** `[to be resolved]`: Primary text and figures. Pushed toward the dark end of the ramp for ≥4.5:1 body contrast — no elegant-but-unreadable light gray.
-- **Muted Ink** `[to be resolved]`: Secondary text, labels, captions. Still ≥4.5:1 on its background.
-- **Ground / Surface** `[to be resolved]`: App background and a second, slightly cooler panel layer for nav/toolbars/cards. A true off-white or faintly indigo-tinted neutral — **not** a warm cream/sand bg.
+- **Ink** `--color-ink` (`#0A0A0A`): Primary text and figures. ~19.8:1 on white.
+- **Muted Ink** `--color-muted` (`#404040`): Secondary text, labels, captions. ~10.4:1 on white.
+- **Ground / Surface** `--color-bg` (`#FFFFFF`) / `--color-surface` (`#F7F5FF`) / `--color-surface-2` (`#ECEAFD`): app background, a faintly indigo-tinted panel layer for nav/toolbars/cards, and a nested-fill/hover tier — never a warm cream/sand bg.
+- **Border** `--color-border` (`#E5E5E5`) / `--color-border-strong` (`#D4D4D4`).
 
-### Category & semantic colors (to define at implementation)
-- **Six category hues** (Groceries, Dining, Transport, Shopping, Bills, Other): a small, fixed, color-blind-safe set, each used consistently in the list, the recap chart, and budget bars.
-- **Status:** success (remaining / on track), amber (near limit), red (over / deficit) for budget indicators and corrections.
+### Category & semantic colors
+- **Six category hues** (`--color-cat-*` in `app/globals.css`, Groceries/Dining/Transport/Shopping/Bills/Other): hand-tuned, distinct from the semantic status hues below so a category chip is never mistaken for a budget warning. Not part of the Figma kit — kept as-is.
+- **Status:** `--color-success` (`#287F6E`), `--color-warning` (`#956321`), `--color-danger` (`#DF1C41`) for budget indicators and corrections — each ≥4.5:1 on white so the same token works as text or bar fill.
 
 ### Named Rules
 **The One Voice Rule.** Indigo appears on ≤10% of any screen. Its rarity is what makes "this is the action" and "this is selected" unmistakable.

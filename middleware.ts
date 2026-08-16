@@ -7,14 +7,18 @@ export async function middleware(request: NextRequest) {
   const token = request.cookies.get(SESSION_COOKIE)?.value;
   const authed = token ? await verifySessionToken(token) : false;
 
-  if (pathname === "/login") {
+  if (pathname === "/login" || pathname === "/signup") {
     if (authed) {
       return NextResponse.redirect(new URL("/", request.url));
     }
     return NextResponse.next();
   }
 
-  if (pathname === "/api/auth/login") {
+  if (pathname === "/ui") {
+    return NextResponse.next();
+  }
+
+  if (pathname === "/api/auth/login" || pathname === "/api/auth/signup") {
     return NextResponse.next();
   }
 

@@ -130,12 +130,41 @@ export interface Projection {
 const MIN_DAYS = 7;
 const MIN_TX = 5;
 
-/**
- * Straight-line run-rate projection. Deliberately conservative: it refuses to
- * produce a number until there is a week of data and a handful of receipts,
- * because a confident figure built on three receipts would mislead the user
- * about their own money. (PRODUCT.md §8c)
- */
+export function daysInMonth(monthKey: string): number {
+  const m = /^(\d{4})-(\d{2})$/.exec(monthKey);
+  if (!m) return 0;
+  return new Date(Number(m[1]), Number(m[2]), 0).getDate();
+}
+
+export function previousMonthKey(monthKey: string): string {
+  const m = /^(\d{4})-(\d{2})$/.exec(monthKey);
+  if (!m) return monthKey;
+  const d = new Date(Number(m[1]), Number(m[2]) - 2, 1);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+}
+
+export function daysElapsedInMonth(monthKey: string, now = new Date()): number {
+  const current = currentMonthKey(now);
+  const last = daysInMonth(monthKey);
+  if (monthKey < current) return last;
+  if (monthKey > current) return 1;
+  return now.getDate();
+}
+
+export function dailySpend(
+  txs: Transaction[],
+  monthKey: string,
+): { day: number; total: number }[] {
+  const last = daysInMonth(monthKey);
+  const totals = Array.from({ length: last }, () => 0);
+  for (const tx of txs) {
+    if (monthKeyOf(tx.date) !== monthKey) continue;
+    const day = Number(tx.date.slice(8, 10));
+    if (day >= 1 && day <= last) totals[day - 1] += tx.total;
+  }
+  return totals.map((total, i) => ({ day: i + 1, total }));
+}
+
 export function projectSpend(txs: Transaction[], now = new Date()): Projection {
   const dated = txs
     .map((t) => new Date(t.date))
