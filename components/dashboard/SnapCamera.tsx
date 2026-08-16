@@ -1,23 +1,18 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { CameraIcon, RefreshIcon, XIcon } from "./icons";
+import { Button } from "@/components/Button";
+import { CameraIcon, RefreshIcon, XIcon } from "@/components/icons";
 
 type Props = {
-  /** Called with the captured photo as a JPEG File. */
   onCapture: (file: File) => void;
   onClose: () => void;
 };
 
-/**
- * A live camera overlay backed by getUserMedia, so "take a photo" works on
- * desktop webcams as well as phones — not just the file-picker capture hint.
- * Prefers the rear camera on mobile; falls back gracefully if denied.
- */
-export function CameraCapture({ onCapture, onClose }: Props) {
+export function SnapCamera({ onCapture, onClose }: Props) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
-  const [error, setError] = useState<string>("");
+  const [error, setError] = useState("");
   const [ready, setReady] = useState(false);
 
   const stop = useCallback(() => {
@@ -65,7 +60,6 @@ export function CameraCapture({ onCapture, onClose }: Props) {
     };
   }, [stop]);
 
-  // Close on Escape.
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
       if (e.key === "Escape") onClose();
@@ -102,15 +96,17 @@ export function CameraCapture({ onCapture, onClose }: Props) {
       role="dialog"
       aria-modal="true"
       aria-label="Take a photo of your receipt"
-      className="fixed inset-0 z-[var(--z-modal)] flex flex-col bg-black"
+      className="fixed inset-0 z-[var(--z-modal)] flex flex-col bg-ink"
     >
-      <div className="flex items-center justify-between px-4 py-3 text-white">
-        <span className="text-sm font-medium">Position the receipt in frame</span>
+      <div className="flex items-center justify-between px-5 py-4">
+        <p className="text-sm font-medium tracking-[0.28px] text-grey-25">
+          Position the receipt in frame
+        </p>
         <button
           type="button"
           onClick={onClose}
           aria-label="Close camera"
-          className="grid size-9 place-items-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20"
+          className="inline-flex size-10 items-center justify-center overflow-clip rounded-[8px] bg-grey-800 text-grey-25"
         >
           <XIcon size={20} />
         </button>
@@ -118,26 +114,17 @@ export function CameraCapture({ onCapture, onClose }: Props) {
 
       <div className="relative flex flex-1 items-center justify-center overflow-hidden">
         {error ? (
-          <div className="flex max-w-xs flex-col items-center gap-4 px-6 text-center text-white">
-            <p className="text-sm leading-relaxed text-white/80">{error}</p>
-            <button
-              type="button"
-              onClick={onClose}
-              className="rounded-md border border-white/30 px-4 py-2 text-sm font-medium"
-            >
+          <div className="flex max-w-sm flex-col items-center gap-4 px-6 text-center">
+            <p className="text-sm leading-relaxed tracking-[0.28px] text-grey-300">{error}</p>
+            <Button variant="secondary" size="sm" onClick={onClose}>
               Go back
-            </button>
+            </Button>
           </div>
         ) : (
           <>
-            <video
-              ref={videoRef}
-              playsInline
-              muted
-              className="h-full w-full object-contain"
-            />
+            <video ref={videoRef} playsInline muted className="h-full w-full object-contain" />
             {!ready && (
-              <div className="absolute inset-0 flex items-center justify-center gap-2 text-sm text-white/70">
+              <div className="absolute inset-0 flex items-center justify-center gap-2 text-sm tracking-[0.28px] text-grey-300">
                 <RefreshIcon size={18} className="animate-spin" />
                 Starting camera…
               </div>
@@ -153,7 +140,7 @@ export function CameraCapture({ onCapture, onClose }: Props) {
             onClick={shoot}
             disabled={!ready}
             aria-label="Capture photo"
-            className="grid size-16 place-items-center rounded-full bg-white text-black ring-4 ring-white/30 transition-transform active:scale-95 disabled:opacity-40"
+            className="inline-flex size-16 items-center justify-center overflow-clip rounded-[12px] bg-primary text-primary-ink disabled:opacity-40"
           >
             <CameraIcon size={26} />
           </button>

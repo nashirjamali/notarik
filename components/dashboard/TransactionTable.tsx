@@ -24,7 +24,9 @@ type Props = {
   onQueryChange: (q: string) => void;
   category: Category | "all";
   onCategoryChange: (c: Category | "all") => void;
+  title?: string;
   compact?: boolean;
+  fill?: boolean;
   onOpen: (tx: Transaction) => void;
   onDelete: (id: string) => void;
 };
@@ -41,7 +43,9 @@ export function TransactionTable({
   onQueryChange,
   category,
   onCategoryChange,
+  title,
   compact = false,
+  fill = false,
   onOpen,
   onDelete,
 }: Props) {
@@ -86,10 +90,14 @@ export function TransactionTable({
   }
 
   return (
-    <section className="flex flex-col overflow-clip rounded-[12px] border border-solid border-border bg-bg pb-2">
+    <section
+      className={`flex flex-col overflow-clip rounded-[12px] border border-solid border-border bg-bg pb-2 ${
+        fill ? "min-h-0 flex-1" : ""
+      }`}
+    >
       <div className="flex h-16 items-center justify-between border-b border-solid border-border p-4 lg:h-auto lg:p-5">
         <p className="text-sm font-semibold tracking-[0.28px] text-ink lg:text-base">
-          {compact ? "Recent transactions" : "Transactions"}
+          {title ?? (compact ? "Recent receipts" : "Receipts")}
         </p>
         <div className="flex items-center gap-2">
           <label className={`hidden h-8 w-[265px] items-center gap-1.5 overflow-clip rounded-[8px] pr-2 pl-1.5 lg:flex ${CHIP}`}>
@@ -100,7 +108,7 @@ export function TransactionTable({
               type="search"
               value={query}
               onChange={(e) => onQueryChange(e.target.value)}
-              placeholder="Search transaction..."
+              placeholder="Search receipts..."
               className="min-w-0 flex-1 bg-transparent text-xs font-medium tracking-[0.24px] text-ink outline-none placeholder:text-grey-400"
             />
           </label>
@@ -147,13 +155,13 @@ export function TransactionTable({
       </div>
 
       {shown.length === 0 ? (
-        <p className="px-5 py-12 text-center text-sm text-muted">
+        <p className={`px-5 py-12 text-center text-sm text-muted ${fill ? "flex min-h-0 flex-1 items-center justify-center" : ""}`}>
           {query.trim() || category !== "all"
             ? "No expenses match those filters."
             : "No expenses yet. Add a receipt to get started."}
         </p>
       ) : (
-        <div className="overflow-x-auto">
+        <div className={`overflow-x-auto ${fill ? "min-h-0 flex-1 overflow-auto" : ""}`}>
           <table className="w-full min-w-[656px] border-collapse lg:min-w-0">
             <thead>
               <tr className="h-10 bg-grey-25 text-left text-xs font-semibold tracking-[0.24px] text-grey-400">
@@ -349,7 +357,7 @@ export function TransactionDetailDrawer({
       >
         <div className="flex items-center justify-between border-b border-border px-5 py-4">
           <h2 id="tx-detail-title" className="text-lg font-semibold tracking-[-0.32px] text-ink">
-            Transaction
+            Receipt
           </h2>
           <button
             type="button"

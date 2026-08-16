@@ -210,7 +210,7 @@ export function DashboardSkeleton() {
 
           <section className="flex flex-col overflow-clip rounded-[12px] border border-solid border-border bg-bg pb-2 lg:min-h-[523px]">
             <div className="flex h-16 items-center justify-between border-b border-solid border-border p-4 lg:h-auto lg:p-5">
-              <p className="text-sm font-semibold tracking-[0.28px] text-ink lg:hidden">Transactions</p>
+              <p className="text-sm font-semibold tracking-[0.28px] text-ink lg:hidden">Receipts</p>
               <Bone className="hidden h-[25px] w-[150px] rounded-[6px] lg:block" />
               <div className="flex items-center gap-2">
                 <IconChip label="Search transactions" size={32} className="rounded-[8px] lg:hidden">

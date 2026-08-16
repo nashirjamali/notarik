@@ -20,7 +20,7 @@ export function Toast({ message, onDismiss }: Props) {
       aria-live="polite"
       className="toast pointer-events-none fixed inset-x-0 bottom-5 z-[var(--z-toast)] flex justify-center px-4"
     >
-      <div className="pointer-events-auto inline-flex items-center gap-2.5 rounded-full border border-border bg-ink px-4 py-2.5 text-sm font-medium text-bg shadow-lg">
+      <div className="pointer-events-auto inline-flex items-center gap-2.5 rounded-[12px] border border-border bg-ink px-4 py-2.5 text-sm font-medium text-bg shadow-[0_8px_24px_-12px_rgba(10,13,20,0.4)]">
         <span className="grid size-5 place-items-center rounded-full bg-success text-bg">
           <CheckIcon size={14} />
         </span>

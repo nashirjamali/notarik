@@ -6,7 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { Sidebar, type SidebarId } from "@/components/Sidebar";
 import {
   AlignJustifyIcon,
-  BellIcon,
+  CameraIcon,
   ChevronDownIcon,
   SearchIcon,
 } from "@/components/icons";
@@ -41,8 +41,9 @@ export function IconChip({
 }
 
 function activeFromPath(pathname: string): SidebarId {
-  if (pathname.startsWith("/transactions")) return "transactions";
-  if (pathname.startsWith("/reports")) return "reports";
+  if (pathname.startsWith("/month")) return "month";
+  if (pathname.startsWith("/receipts")) return "receipts";
+  if (pathname.startsWith("/recap")) return "recap";
   if (pathname.startsWith("/settings")) return "settings";
   return "dashboard";
 }
@@ -77,8 +78,9 @@ export function DashboardLayout({
     (
       {
         dashboard: "Dashboard",
-        transactions: "Transactions",
-        reports: "Reports",
+        month: "This month",
+        receipts: "Receipts",
+        recap: "Recap",
         settings: "Settings",
       } satisfies Record<SidebarId, string>
     )[resolvedActive];
@@ -92,7 +94,7 @@ export function DashboardLayout({
     e.preventDefault();
     const q = new FormData(e.currentTarget).get("q");
     const value = typeof q === "string" ? q.trim() : "";
-    router.push(value ? `/transactions?q=${encodeURIComponent(value)}` : "/transactions");
+    router.push(value ? `/receipts?q=${encodeURIComponent(value)}` : "/receipts");
     setNavOpen(false);
   }
 
@@ -120,7 +122,7 @@ export function DashboardLayout({
           limit={limit}
         />
       </div>
-      <div className="relative z-0 flex min-w-0 flex-1 flex-col overflow-x-clip bg-bg">
+      <div className="relative z-0 flex min-h-0 min-w-0 flex-1 flex-col overflow-x-clip bg-bg">
         <header className="flex h-14 shrink-0 items-center justify-between border-b border-solid border-border px-6 py-4 lg:h-[72px] lg:py-0">
           <div className="flex min-w-0 flex-1 items-center gap-3">
             <IconChip
@@ -136,7 +138,7 @@ export function DashboardLayout({
             </h1>
           </div>
           <div className="flex items-center gap-3 lg:gap-4">
-            <Link href="/transactions" aria-label="Search transactions" className={`inline-flex size-8 items-center justify-center overflow-clip rounded-[8px] p-1.5 lg:hidden ${CHIP}`}>
+            <Link href="/receipts" aria-label="Search receipts" className={`inline-flex size-8 items-center justify-center overflow-clip rounded-[8px] p-1.5 lg:hidden ${CHIP}`}>
               <SearchIcon size={20} />
             </Link>
             <form
@@ -153,16 +155,6 @@ export function DashboardLayout({
                 className="min-w-0 flex-1 bg-transparent text-sm font-medium tracking-[0.28px] text-ink outline-none placeholder:text-grey-400"
               />
             </form>
-            <button
-              type="button"
-              aria-label="Notifications"
-              className={`relative inline-flex size-8 items-center justify-center overflow-clip rounded-[8px] lg:size-10 lg:rounded-[12px] ${CHIP}`}
-            >
-              <span className="inline-flex size-5 overflow-clip">
-                <BellIcon size={20} />
-              </span>
-            </button>
-            <span aria-hidden className="hidden h-7 w-px bg-border lg:block" />
             <Link
               href="/settings"
               className="hidden h-10 items-center gap-2 overflow-clip rounded-[8px] transition-colors duration-150 hover:bg-grey-25 lg:flex"
@@ -184,10 +176,19 @@ export function DashboardLayout({
             </Link>
           </div>
         </header>
-        <main className="flex flex-1 flex-col gap-4 overflow-auto px-6 py-4 lg:gap-6 lg:p-6">
+        <main className="flex min-h-0 flex-1 flex-col gap-4 overflow-auto px-6 py-4 lg:overflow-hidden lg:p-6">
           {children}
         </main>
       </div>
+      {resolvedActive !== "dashboard" && (
+        <Link
+          href="/"
+          aria-label="Snap a receipt"
+          className="fixed right-5 bottom-5 z-[var(--z-sticky)] inline-flex size-14 items-center justify-center overflow-clip rounded-[12px] bg-primary text-primary-ink shadow-[0_8px_24px_-8px_rgba(111,69,229,0.55)] lg:right-8 lg:bottom-8"
+        >
+          <CameraIcon size={24} />
+        </Link>
+      )}
     </div>
   );
 }

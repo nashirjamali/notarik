@@ -13,13 +13,14 @@ import type { ExtractionResult, Transaction } from "@/lib/types";
 import { prepareImage } from "@/lib/image";
 import { pdfFirstPageToImage } from "@/lib/pdf";
 import { formatIDR } from "@/lib/format";
+import { MOCK_BUDGET, MOCK_TRANSACTIONS, isMockData } from "@/lib/mock-data";
 import {
   currentMonthKey,
   filterByMonth,
   grandTotal,
 } from "@/lib/recap";
 
-export type CaptureStage = "idle" | "extracting" | "review" | "manual" | "error";
+export type CaptureStage = "idle" | "extracting" | "review" | "manual" | "error" | "saved";
 
 export const BLANK_RESULT: ExtractionResult = {
   merchant: null,
@@ -46,7 +47,8 @@ type FinanceContextValue = {
   fullImage: string;
   result: ExtractionResult | null;
   error: string;
-  openCapture: (mode?: "upload" | "manual") => void;
+  lastSaved: { total: number; category: string } | null;
+  openCapture: () => void;
   closeCapture: () => void;
   resetCapture: () => void;
   selectFile: (file: File) => Promise<void>;
@@ -87,6 +89,7 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
   const [fullImage, setFullImage] = useState("");
   const [result, setResult] = useState<ExtractionResult | null>(null);
   const [error, setError] = useState("");
+  const [lastSaved, setLastSaved] = useState<{ total: number; category: string } | null>(null);
 
   const monthKey = currentMonthKey();
   const monthTxs = useMemo(() => filterByMonth(txs, monthKey), [txs, monthKey]);
@@ -96,6 +99,14 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let cancelled = false;
     (async () => {
+      if (isMockData()) {
+        if (!cancelled) {
+          setTxs(MOCK_TRANSACTIONS);
+          setBudget(MOCK_BUDGET);
+          setLoading(false);
+        }
+        return;
+      }
       try {
         const [nextTxs, nextBudget] = await Promise.all([readTransactions(), readBudget()]);
         if (cancelled) return;
@@ -119,6 +130,11 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
     setFullImage("");
     setError("");
   }, []);
+
+  const openCapture = useCallback(() => {
+    setCaptureOpen(true);
+    resetCapture();
+  }, [resetCapture]);
 
   const closeCapture = useCallback(() => {
     setCaptureOpen(false);
@@ -150,7 +166,6 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
 
   const selectFile = useCallback(
     async (file: File) => {
-      setCaptureOpen(true);
       setStage("extracting");
       setError("");
       try {
@@ -169,7 +184,6 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
   );
 
   const startManual = useCallback(() => {
-    setCaptureOpen(true);
     setResult(BLANK_RESULT);
     setPreview("");
     setFullImage("");
@@ -177,20 +191,22 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
     setStage("manual");
   }, []);
 
-  const openCapture = useCallback(
-    (mode: "upload" | "manual" = "upload") => {
-      setCaptureOpen(true);
-      if (mode === "manual") startManual();
-      else resetCapture();
-    },
-    [resetCapture, startManual],
-  );
-
   const retryExtract = useCallback(async () => {
     if (fullImage) await runExtraction(fullImage);
   }, [fullImage, runExtraction]);
 
   const saveTx = useCallback(async (tx: Transaction) => {
+    if (isMockData()) {
+      setTxs((prev) => [tx, ...prev]);
+      setLastSaved({ total: tx.total, category: tx.category });
+      setResult(null);
+      setPreview("");
+      setFullImage("");
+      setError("");
+      setStage("saved");
+      setToast(`Saved ${formatIDR(tx.total)} to ${tx.category}`);
+      return;
+    }
     try {
       const res = await fetch("/api/transactions", {
         method: "POST",
@@ -203,14 +219,24 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
         return;
       }
       setTxs(Array.isArray(data.transactions) ? data.transactions : []);
-      closeCapture();
+      setLastSaved({ total: tx.total, category: tx.category });
+      setResult(null);
+      setPreview("");
+      setFullImage("");
+      setError("");
+      setStage("saved");
       setToast(`Saved ${formatIDR(tx.total)} to ${tx.category}`);
     } catch {
       setToast("Could not save expense.");
     }
-  }, [closeCapture]);
+  }, []);
 
   const deleteTx = useCallback(async (id: string) => {
+    if (isMockData()) {
+      setTxs((prev) => prev.filter((t) => t.id !== id));
+      setToast("Expense deleted");
+      return true;
+    }
     try {
       const res = await fetch(`/api/transactions?id=${encodeURIComponent(id)}`, {
         method: "DELETE",
@@ -233,6 +259,11 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
     const tx = txs.find((t) => t.id === txId);
     if (!tx) return;
     const nextItems = tx.items.filter((_, i) => i !== itemIndex);
+    if (isMockData()) {
+      setTxs((prev) => prev.map((t) => (t.id === txId ? { ...t, items: nextItems } : t)));
+      setToast("Item deleted");
+      return;
+    }
     try {
       const res = await fetch("/api/transactions", {
         method: "PATCH",
@@ -252,6 +283,11 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
   }, [txs]);
 
   const saveBudget = useCallback(async (next: number | null) => {
+    if (isMockData()) {
+      setBudget(next);
+      setToast(next == null ? "Budget removed" : "Budget saved");
+      return;
+    }
     try {
       const res = await fetch("/api/budget", {
         method: "PUT",
@@ -271,6 +307,10 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const importTxs = useCallback(async (rows: Transaction[], mode: "merge" | "replace") => {
+    if (isMockData()) {
+      setTxs((prev) => (mode === "replace" ? rows : [...rows, ...prev]));
+      return;
+    }
     try {
       const res = await fetch("/api/transactions", {
         method: "POST",
@@ -310,6 +350,7 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
       fullImage,
       result,
       error,
+      lastSaved,
       openCapture,
       closeCapture,
       resetCapture,
@@ -338,6 +379,7 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
       fullImage,
       result,
       error,
+      lastSaved,
       openCapture,
       closeCapture,
       resetCapture,

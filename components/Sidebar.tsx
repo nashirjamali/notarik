@@ -4,16 +4,17 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { Toggle } from "@/components/Toggle";
 import {
+  CalendarIcon,
   HomeIcon,
   MoonIcon,
   PieChartIcon,
+  ReceiptIcon,
   SettingsIcon,
-  SwitchHorizontalIcon,
   WalletIcon,
 } from "@/components/icons";
 import { formatAmount } from "@/lib/format";
 
-export type SidebarId = "dashboard" | "transactions" | "reports" | "settings";
+export type SidebarId = "dashboard" | "month" | "receipts" | "recap" | "settings";
 
 type Props = {
   dark?: boolean;
@@ -27,15 +28,17 @@ type Props = {
 
 const HREF: Record<SidebarId, string> = {
   dashboard: "/",
-  transactions: "/transactions",
-  reports: "/reports",
+  month: "/month",
+  receipts: "/receipts",
+  recap: "/recap",
   settings: "/settings",
 };
 
 const MAIN: { id: SidebarId; label: string; icon: ReactNode }[] = [
   { id: "dashboard", label: "Dashboard", icon: <HomeIcon size={20} /> },
-  { id: "transactions", label: "Transactions", icon: <SwitchHorizontalIcon size={20} /> },
-  { id: "reports", label: "Reports", icon: <PieChartIcon size={20} /> },
+  { id: "month", label: "This month", icon: <CalendarIcon size={20} /> },
+  { id: "receipts", label: "Receipts", icon: <ReceiptIcon size={20} /> },
+  { id: "recap", label: "Recap", icon: <PieChartIcon size={20} /> },
 ];
 
 const FOOT: { id: SidebarId; label: string; icon: ReactNode }[] = [

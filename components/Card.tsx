@@ -1,9 +1,12 @@
 import type { ReactNode } from "react";
+import { Button } from "@/components/Button";
 import { CardReceiveIcon, CardSendIcon, DotsVerticalIcon } from "@/components/icons";
 
 export type CardTrend = "up" | "down";
+export type CardVariant = "default" | "primary";
 
 type Props = {
+  variant?: CardVariant;
   label?: string;
   value?: string;
   change?: string;
@@ -12,6 +15,9 @@ type Props = {
   icon?: ReactNode;
   comparisonAmount?: string;
   comparisonSuffix?: string;
+  description?: string;
+  action?: string;
+  onAction?: () => void;
   dark?: boolean;
   className?: string;
   onMenuClick?: () => void;
@@ -45,6 +51,7 @@ function ChangeBadge({
 }
 
 export function Card({
+  variant = "default",
   label,
   value,
   change,
@@ -53,6 +60,9 @@ export function Card({
   icon,
   comparisonAmount,
   comparisonSuffix = "compared to last month",
+  description,
+  action,
+  onAction,
   dark = false,
   className,
   onMenuClick,
@@ -73,13 +83,16 @@ export function Card({
   const resolvedIcon =
     icon ?? (trend === "up" ? <CardReceiveIcon size={20} /> : <CardSendIcon size={20} />);
 
-  const shell = withIcon
-    ? dark
-      ? "flex-col items-start gap-4 border border-solid border-grey-700 bg-ink"
-      : "flex-col items-start gap-4 border border-solid border-border bg-bg"
-    : dark
-      ? "flex-col items-start gap-2 border border-solid border-grey-700 bg-ink"
-      : "flex-col items-start gap-2 bg-bg shadow-[0_4px_8px_-5px_rgba(0,0,0,0.15)] ring-1 ring-border";
+  const shell =
+    variant === "primary"
+      ? "flex-row items-center bg-primary"
+      : withIcon
+      ? dark
+        ? "flex-col items-start gap-4 border border-solid border-grey-700 bg-ink"
+        : "flex-col items-start gap-4 border border-solid border-border bg-bg"
+      : dark
+        ? "flex-col items-start gap-2 border border-solid border-grey-700 bg-ink"
+        : "flex-col items-start gap-2 bg-bg shadow-[0_4px_8px_-5px_rgba(0,0,0,0.15)] ring-1 ring-border";
 
   const menu = (
     <span aria-hidden className="inline-flex size-4 shrink-0 -rotate-90 overflow-clip text-grey-400">
@@ -89,7 +102,21 @@ export function Card({
 
   return (
     <div className={`flex overflow-clip rounded-[12px] p-4 ${shell}${className ? ` ${className}` : ""}`}>
-      {withIcon ? (
+      {variant === "primary" ? (
+        <div className="flex w-full min-w-0 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="min-w-0">
+            <p className="text-base font-semibold tracking-[-0.32px] text-primary-ink">{resolvedLabel}</p>
+            {description && (
+              <p className="mt-0.5 text-xs tracking-[0.24px] text-primary-100">{description}</p>
+            )}
+          </div>
+          {action && (
+            <Button variant="secondary" size="sm" onClick={onAction}>
+              {action}
+            </Button>
+          )}
+        </div>
+      ) : withIcon ? (
         <>
           <div className="flex w-full items-center gap-4">
             <p

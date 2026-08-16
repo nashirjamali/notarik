@@ -3,7 +3,6 @@
 import { useState, type ReactNode } from "react";
 import { DashboardLayout } from "@/components/dashboard/DashboardLayout";
 import { FinanceProvider, useFinance } from "@/components/finance/FinanceProvider";
-import { CaptureModal } from "@/components/finance/CaptureModal";
 import { Toast } from "@/components/Toast";
 
 function ShellInner({ children }: { children: ReactNode }) {
@@ -20,7 +19,6 @@ function ShellInner({ children }: { children: ReactNode }) {
       >
         {children}
       </DashboardLayout>
-      <CaptureModal />
       {toast && <Toast message={toast} onDismiss={() => setToast("")} />}
     </>
   );
